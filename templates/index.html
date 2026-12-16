@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ChatWithPDF - AI PDF Assistant</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+    /* Markdown AI Response Styling */
+
+    .markdown-content p {
+        margin-bottom: 12px;
+        line-height: 1.7;
+    }
+
+    .markdown-content h1,
+    .markdown-content h2,
+    .markdown-content h3 {
+        font-weight: 700;
+        margin-top: 18px;
+        margin-bottom: 10px;
+        line-height: 1.4;
+    }
+
+    .markdown-content h1 {
+        font-size: 1.5rem;
+    }
+
+    .markdown-content h2 {
+        font-size: 1.3rem;
+    }
+
+    .markdown-content h3 {
+        font-size: 1.1rem;
+    }
+
+    .markdown-content ul,
+    .markdown-content ol {
+        margin: 10px 0 14px 24px;
+        padding-left: 12px;
+    }
+
+    .markdown-content ul {
+        list-style-type: disc;
+    }
+
+    .markdown-content ol {
+        list-style-type: decimal;
+    }
+
+    .markdown-content li {
+        margin-bottom: 7px;
+        line-height: 1.6;
+    }
+
+    .markdown-content strong {
+        font-weight: 700;
+    }
+
+    .markdown-content code {
+        background: #e2e8f0;
+        padding: 2px 5px;
+        border-radius: 4px;
+        font-size: 0.9em;
+    }
+
+    .markdown-content pre {
+        background: #1e293b;
+        color: #f8fafc;
+        padding: 14px;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 12px 0;
+    }
+
+    .markdown-content pre code {
+        background: transparent;
+        padding: 0;
+        color: inherit;
+    }
+
+    .markdown-content blockquote {
+        border-left: 4px solid #94a3b8;
+        padding-left: 12px;
+        margin: 12px 0;
+        color: #475569;
+    }
+
+    .markdown-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+    }
+
+    .markdown-content th,
+    .markdown-content td {
+        border: 1px solid #cbd5e1;
+        padding: 8px;
+        text-align: left;
+    }
+
+    .markdown-content th {
+        background: #e2e8f0;
+        font-weight: 700;
+    }
+
+    .markdown-content a {
+        color: #2563eb;
+        text-decoration: underline;
+    }
+
+    .markdown-content > :last-child {
+        margin-bottom: 0;
+    }
+    
+    /* Hide textarea scrollbar */
+    #questionInput {
+        scrollbar-width: none;
+    }
+
+    #questionInput::-webkit-scrollbar {
+        display: none;
+    }
+
+</style>
+
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+
+    <div class="min-h-screen">
+
+        <!-- ================================= -->
+        <!-- Header -->
+        <!-- ================================= -->
+
+        <header class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+
+            <h1 class="text-2xl font-bold">
+                ChatWithPDF
+            </h1>
+
+            <p class="text-sm text-slate-300">
+                Your Personal AI PDF Assistant
+            </p>
+
+        </header>
+
+
+        <!-- ================================= -->
+        <!-- Upload Screen -->
+        <!-- ================================= -->
+
+        <section
+            id="uploadScreen"
+            class="min-h-[calc(100vh-72px)] flex justify-center items-center p-6">
+
+            <div class="bg-white w-full max-w-lg p-10 rounded-2xl shadow-lg text-center">
+
+                <div class="text-5xl mb-5">
+                    📚
+                </div>
+
+                <h2 class="text-2xl font-bold mb-3">
+                    Upload Your PDFs
+                </h2>
+
+                <p class="text-slate-500 mb-8">
+                    Upload multiple PDF documents and start chatting with your AI assistant.
+                </p>
+
+
+                <!-- PDF File Input -->
+
+                <input
+                    type="file"
+                    id="pdfFile"
+                    accept=".pdf,application/pdf"
+                    multiple
+                    hidden
+                >
+
+
+                <!-- Add PDFs Area -->
+
+                <label
+                    for="pdfFile"
+                    class="block border-2 border-dashed border-blue-400 bg-blue-50 rounded-xl p-8 cursor-pointer hover:bg-blue-100 transition">
+
+                    <div class="text-4xl mb-3">
+                        +
+                    </div>
+
+                    <span class="text-blue-600 font-semibold text-lg">
+                        Choose PDFs 
+                    </span>
+
+                    <!-- <p class="text-sm text-slate-500 mt-2">
+                        Select one or multiple PDF files
+                    </p> -->
+
+                    <!-- Selected Files -->
+
+                    <div
+                        id="selectedFile"
+                        class="text-sm text-slate-600 mt-5 break-words whitespace-pre-line text-left">
+
+                        No files selected
+
+                    </div>
+
+                </label>
+
+
+                <!-- Upload Button -->
+
+                <button
+                    id="uploadBtn"
+                    class="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-50">
+
+                    Upload and Chat
+
+                </button>
+
+
+                <!-- Upload Status -->
+
+                <p
+                    id="uploadStatus"
+                    class="mt-4 text-sm">
+
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================================= -->
+        <!-- Chat Workspace -->
+        <!-- ================================= -->
+
+        <section
+            id="chatScreen"
+            class="hidden h-[calc(100vh-72px)] p-5 gap-5 md:flex-row flex-col">
+
+
+            <!-- ================================= -->
+            <!-- Left Panel: PDF Documents -->
+            <!-- ================================= -->
+
+            <div class="w-full md:w-1/2 bg-white rounded-xl shadow-md overflow-hidden flex flex-col min-h-0">
+
+                <!-- PDF Header -->
+
+                <div class="p-5 border-b flex justify-between items-center">
+
+                    <h2 class="font-bold text-base">
+                        My Documents
+                    </h2>
+
+                    <span class="text-sm text-green-600">
+                        ● Uploaded
+                    </span>
+
+                </div>
+
+
+                <!-- PDF Document List -->
+
+                <div class="p-4 bg-slate-50 border-b">
+
+                    <h3 class="text-xs font-semibold mb-3">
+                        Uploaded PDFs
+                    </h3>
+
+                    <div
+                        id="pdfList"
+                        class="space-y-2">
+
+                        <!-- PDF filenames appear here -->
+
+                    </div>
+
+                </div>
+
+
+                <!-- PDF Viewer Header -->
+
+                <div class="px-4 py-3 border-b flex justify-between items-center">
+
+                    <h3 class="text-xs font-semibold">
+                        PDF Preview
+                    </h3>
+
+                    <!-- IMPORTANT: pdfName added -->
+
+                    <p
+                        id="pdfName"
+                        class="text-[11px] text-slate-500 truncate max-w-[60%]">
+
+                        No PDF selected
+
+                    </p>
+
+                </div>
+
+
+                <!-- PDF Viewer -->
+
+                <iframe
+                    id="pdfViewer"
+                    title="PDF Preview"
+                    class="w-full flex-1 min-h-0 bg-slate-200">
+
+                </iframe>
+
+            </div>
+
+
+
+            <!-- ================================= -->
+            <!-- Right Panel: AI Chat -->
+            <!-- ================================= -->
+
+            <div class="w-full md:w-1/2 bg-white rounded-xl shadow-md overflow-hidden flex flex-col min-h-0">
+
+
+                <!-- Chat Header -->
+
+                <div class="p-5 border-b flex justify-between items-center">
+
+                    <h2 class="font-bold text-base">
+                        AI Assistant
+                    </h2>
+
+                    <span class="text-sm text-green-600 font-medium">
+                        ● Ready
+                    </span>
+
+                </div>
+
+
+                <!-- Chat Messages -->
+
+                <div
+                    id="chatMessages"
+                    class="flex-1 min-h-0 overflow-y-auto p-5 space-y-4">
+
+
+                    <!-- Welcome Message -->
+
+                    <div class="bg-slate-100 text-slate-800 p-4 rounded-xl max-w-[85%] text-xs">
+
+                        Hello! Your PDFs are ready.
+
+                        You can ask me questions about any of your uploaded documents.
+
+                    </div>
+
+                </div>
+
+                <!-- Voice Animation -->
+                <div
+                    id="voiceAnimation"
+                    class="hidden justify-center items-center py-5"
+                >
+                    <div class="w-28 h-28 rounded-full bg-blue-100 flex items-center justify-center">
+                        <div class="w-20 h-20 rounded-full bg-blue-600 flex items-center justify-center animate-pulse">
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="38"
+                                height="38"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="white"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M2 10v4"/>
+                                <path d="M6 6v12"/>
+                                <path d="M10 3v18"/>
+                                <path d="M14 7v10"/>
+                                <path d="M18 5v14"/>
+                                <path d="M22 10v4"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Chat Input -->
+                <div class="p-4 border-t">
+
+                    <div class="flex items-center gap-3">
+
+                        <!-- Input Box with Microphone -->
+                        <div class="flex-1 relative">
+
+                            <textarea
+                            id="questionInput"
+                            rows="1"
+                            placeholder="Ask a question about your PDFs..."
+                            class="w-full border border-slate-300 rounded-2xl px-5 py-3 pr-24 outline-none focus:border-blue-500 resize-none overflow-y-auto"
+                            class="w-full border border-slate-300 rounded-2xl px-5 py-3 pr-24 outline-none focus:border-blue-500 resize-none overflow-y-auto scrollbar-hide"
+                            style="max-height: 120px;"
+                        ></textarea>
+                            
+                        <!-- Microphone Button Inside Input -->
+                        <button
+                            id="micBtn"
+                            type="button"
+                            title="Speak your question"
+                            class="absolute right-12 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-600 transition"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="22"
+                                height="22"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                                <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+                                <line x1="12" y1="19" x2="12" y2="22"/>
+                                <line x1="8" y1="22" x2="16" y2="22"/>
+                            </svg>
+                        </button>
+
+
+                        <!-- Voice Assistant Button -->
+                        <button
+                            id="voiceAssistantBtn"
+                            type="button"
+                            title="Start Voice Assistant"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-600 transition"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                width="22"
+                                height="22"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M2 10v4"/>
+                                <path d="M6 6v12"/>
+                                <path d="M10 3v18"/>
+                                <path d="M14 7v10"/>
+                                <path d="M18 5v14"/>
+                                <path d="M22 10v4"/>
+                            </svg>
+                        </button>
+
+                        </div>
+
+                        <!-- Send Button -->
+                        <button
+                            id="sendBtn"
+                            class="bg-blue-600 text-white px-5 py-3 rounded-full hover:bg-blue-700 transition disabled:opacity-50"
+                        >
+                            Send
+                        </button>
+
+                    </div>
+
+                    <!-- Speech Recognition Status -->
+                    <p
+                        id="speechStatus"
+                        class="text-xs text-slate-500 mt-2 ml-3"
+                        aria-live="polite"
+                    ></p>
+
+                    <p
+                        id="voiceModeStatus"
+                        class="hidden text-xs text-blue-600 mt-2 ml-3"
+                        aria-live="polite"
+                    >
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- ================================= -->
+    <!-- JavaScript -->
+    <!-- ================================= -->
+
+    <!-- Markdown Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+    <script src="/static/js/upload.js" defer></script>
+    <script src="/static/js/tts.js" defer></script>
+    <script src="/static/js/chat.js" defer></script>
+    <script src="/static/js/stt.js" defer></script>
+    <script src="/static/js/voice-assistant.js" defer></script>
+    
+
+</body>
+
+</html>
